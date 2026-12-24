@@ -1,6 +1,6 @@
 # AutoGrouping
 
-URL ルールに基づいて Chrome のタブを自動グループ化する拡張機能です。AutoGrouping が作成したグループだけを管理し、利用者・ブラウザーエージェント・他拡張機能が作ったグループや Chrome Split View 中のタブには手を触れません。
+URL ルールに基づいて Chrome のタブを自動グループ化する拡張機能です。AutoGrouping が作成したグループだけを管理し、利用者・ブラウザーエージェント・他拡張機能が作ったグループや Chrome Split View 中のタブには手を触れません。例外として、名前と色がルールに一致するなど、過去に自分が作成したと推定できるグループは引き取って管理します（条件は[設計](docs/ARCHITECTURE.md)を参照）。
 
 現在の状態: プレリリース。設定はすべてポップアップで行います。独立した設定ページと JSON の入出力は、意図して設けていません。
 
@@ -16,10 +16,9 @@ URL ルールに基づいて Chrome のタブを自動グループ化する拡�
 
 ## セットアップと使い方
 
-動作要件: Node.js 24 以上、pnpm 11 以上、Chrome 120 以上。
+動作要件: Node.js 24 以上、pnpm 11 以上、Chrome 120 以上。Node.js 24 では、`corepack enable` で `package.json` が指定する版の pnpm を使えます。Node.js 25 以降は Corepack が同梱されないため、pnpm を別に導入してください。
 
 ```bash
-corepack enable
 pnpm install
 pnpm build
 ```

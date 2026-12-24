@@ -6,7 +6,7 @@
 
 - **Chrome 120**: 通常のグルーピングと、Split View 機能検出のフォールバック動作を確認する。
 - **現行 Chrome Stable**: 「Chrome 120 フォールバック確認」を除くすべての項目を実行する。
-- **現行 Chrome Beta**: 「Chrome Stable / Beta 回帰確認」のすべての項目と外部グループの保護を確認し、致命的な API エラーがないことを確かめる。
+- **現行 Chrome Beta**: 「Chrome Stable / Beta 回帰確認」のすべての項目と外部グループの保護を確認する。Split View に対応する版では「Split View 回帰確認」も実施し、致命的な API エラーがないことを確かめる。
 
 ## 事前準備
 
