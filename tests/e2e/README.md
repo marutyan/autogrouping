@@ -1,20 +1,19 @@
-# End-to-end extension tests
+# 拡張機能 E2E テストガイド
 
-The Playwright suite builds and loads `.output/chrome-mv3` as an unpacked MV3 extension in the bundled Chromium channel.
+Playwright スイートは、ビルド済みの `.output/chrome-mv3` をパッケージ化されていない MV3 拡張機能として同梱の Chromium に読み込み、実際のブラウザ上で挙動を検証する。
 
-Covered scenarios:
+## 対象シナリオ
 
-- popup rendering and rule-conflict feedback
-- React drag handles and removal of the separate settings page
-- external group preservation
-- automatic resumption after leaving an external group, including one-tab group removal
-- removal from an AutoGrouping group after the URL no longer matches
+- ポップアップの描画、一致理由・重複警告の表示、独立した設定ページが存在しないこと（`autogrouping.spec.ts`）
+- 外部グループの保護、外部グループ離脱後（1タブグループ消滅を含む）の自動再開、URL 不一致時の自動解除（`autogrouping.spec.ts`）
+- 外部グループ間を移動した場合の所有権維持、および明示的な手動保護の維持と復帰（`protection.spec.ts`）
+- Chrome Web Store 用スクリーンショット候補と小型プロモーション画像の生成（`store-screenshots.spec.ts`、`store-promo.spec.ts`）
 
-The grouping scenario uses a local HTTP server and mapped `.localhost` hostnames, so it does not depend on public network access. Test rules are written only after the background controller confirms that its runtime listener is ready.
+グルーピングのテストはローカル HTTP サーバーと `.localhost` ホスト名を使うため、外部ネットワークへ依存しない。テスト用ルールは、バックグラウンドコントローラーのランタイムリスナー準備完了を確認してから書き込む。
 
-Split View remains a Stable/Beta manual regression because Playwright does not expose a reliable Split View control surface.
+Split View は Playwright から安定して操作する手段がないため、Chrome Stable / Beta での手動回帰確認（`docs/MANUAL_QA.md`）で検証する。
 
-Run locally:
+## ローカル実行
 
 ```bash
 pnpm build

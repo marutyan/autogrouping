@@ -1,10 +1,16 @@
-# Manual Chrome QA runbook
+# 手動 Chrome QA 手順書
 
-Use this runbook before marking a release ready. Record results in the release pull request or the release checklist (`docs/STORE_RELEASE_CHECKLIST.md`); no per-scenario tracking issue is kept open.
+リリース準備を完了とする前にこの手順書を実行する。結果はリリース用の確認記録またはリリースチェックリスト（`docs/STORE_RELEASE_CHECKLIST.md`）へ残す。
 
-## Preparation
+## 対象ブラウザ
 
-1. Update and validate the current release candidate from `main`:
+- **Chrome 120**: 通常のグルーピングと、Split View 機能検出のフォールバック動作を確認する。
+- **現行 Chrome Stable**: 下のすべての手動回帰項目を実行する。
+- **現行 Chrome Beta**: 起動、グルーピング、外部グループ保護、致命的な API エラーがないことを確認する。
+
+## 事前準備
+
+1. 最新のリリース候補を検証し、対象コミットを控える。
 
    ```bash
    git switch main
@@ -14,127 +20,142 @@ Use this runbook before marking a release ready. Record results in the release p
    git rev-parse --short HEAD
    ```
 
-   Record the printed commit together with the results before testing.
+2. `chrome://extensions` を開き、デベロッパーモードを有効にする。
+3. `.output/chrome-mv3` をパッケージ化されていない拡張機能として読み込む（または再読み込みする）。
+4. `chrome://version` を開き、次を記録する。
+   - Chrome のバージョンとチャネル
+   - OS
+   - コマンドラインフラグ（指定がある場合）
+5. AutoGrouping の Service Worker インスペクターを開き、検証中は Console を表示したままにする。
 
-2. Open `chrome://extensions`.
-3. Enable Developer mode.
-4. Load or reload `.output/chrome-mv3`.
-5. Open `chrome://version` and record:
-   - Chrome version
-   - operating system
-   - command-line flags, if any
-6. Open the AutoGrouping service-worker inspector and keep the Console visible during testing.
+## テストデータ
 
-## Test data
+ポップアップで次の3グループを上からこの順で作成する。
 
-Create these groups in the popup, in this order:
+1. `GitHub` — キーワード `github` — blue
+2. `Google Docs` — サイト `docs.google.com` — green
+3. `Research` — サイト `arxiv.org` — purple
 
-1. `GitHub` — keyword `github` — blue
-2. `Google Docs` — site `docs.google.com` — green
-3. `Research` — site `arxiv.org` — purple
+管理対象グループの後ろに、どのルールにも一致しないタブ（例: `example.com`）を1つ残しておく。
 
-Keep one unmatched tab such as `example.com` open after the managed groups.
+## Chrome 120 フォールバック確認
 
-## Chrome Stable and Beta regression
+Chrome 120 で次を確認する。
 
-Run this section once in current Chrome Stable and once in current Chrome Beta.
+- [ ] マニフェストエラーや起動時の未捕捉例外なく読み込まれる。
+- [ ] Split View API が存在しない環境でもフォールバックして通常のグルーピングと並び替えが動作する。
+- [ ] 外部グループの保護と離脱後の再開が動作する。
 
-### Installation and startup
+## Chrome Stable / Beta 回帰確認
 
-- [ ] The unpacked extension loads without a manifest error.
-- [ ] The popup opens and shows saved groups.
-- [ ] Closing and reopening Chrome restores rules and resumes grouping.
-- [ ] Clicking **Service worker** → **Stop**, then opening or updating a matching tab restarts the worker without losing rules.
-- [ ] No uncaught error appears in the service-worker Console.
+現行 Chrome Stable と現行 Chrome Beta のそれぞれで実施する。
 
-### Rule editing and grouping
+### インストールと起動
 
-- [ ] A GitHub URL enters the `GitHub` group.
-- [ ] `gist.github.com` matches the `github` keyword.
-- [ ] `githubusercontent.com` does not match the `github` keyword.
-- [ ] A Google Docs URL enters the `Google Docs` group.
-- [ ] Returning or navigating to an unmatched URL removes the tab from its AutoGrouping-owned group.
-- [ ] Managed groups appear in popup order, followed by unmatched tabs and external groups.
-- [ ] Dragging a popup row changes both matching priority and browser group order.
-- [ ] Changing the group color in the editor updates the actual Chrome tab-group color.
-- [ ] Toggling the switch on a group row pauses or resumes automatic grouping for that group.
-- [ ] Using **Add this site…** in the footer menu adds the current domain to an existing or new group.
+- [ ] パッケージ化されていない拡張機能がマニフェストエラーなく読み込まれる。
+- [ ] ポップアップが開き、保存済みのグループ一覧が表示される。
+- [ ] Chrome を閉じて再起動してもルールが復元され、グルーピングが再開する。
+- [ ] Service Worker を停止（**Service worker** → **Stop**）した後に一致タブを開くか更新すると、ルールを失わずにワーカーが再起動する。
+- [ ] Service Worker の Console に未捕捉エラーが出ない。
 
-### Manual protection
+### ルール編集とグルーピング
 
-- [ ] **Protect this tab** in the status card prevents regrouping after navigation.
-- [ ] **Return to automation** in the status card clears explicit protection and immediately re-evaluates the tab.
-- [ ] **Re-evaluate window** in the status card updates grouping for open tabs.
-- [ ] A pinned tab remains ungrouped and in place.
+- [ ] GitHub の URL を開くと `GitHub` グループに入る。
+- [ ] `gist.github.com` はキーワード `github` に一致する。
+- [ ] `githubusercontent.com` はキーワード `github` に一致しない。
+- [ ] Google Docs の URL を開くと `Google Docs` グループに入る。
+- [ ] ルールに一致しない URL へ遷移すると、AutoGrouping 所有グループから自動で外れる。
+- [ ] 所有グループがポップアップの並び順どおりに配置され、その後に未一致タブや外部グループが続く。
+- [ ] ポップアップの行をドラッグして並び替えると、一致優先順位とブラウザ上のグループ順の両方が変わる。
+- [ ] 編集画面でグループ色を変更すると、Chrome 上のタブグループ色も更新される。
+- [ ] グループ行のスイッチを切り替えると、そのグループの自動グルーピングが一時停止・再開する。
+- [ ] フッターメニューの **Add this site…** から、現在のドメインを既存グループまたは新規グループへ追加できる。
 
-## Split View regression
+### 手動保護
 
-1. Open two tabs that normally match AutoGrouping rules.
-2. Put them into Chrome Split View.
-3. Navigate or reload both sides while watching the service-worker Console and Chrome Task Manager.
+- [ ] 状態カードの **Protect this tab** を押すと、URL を遷移しても再グループ化されない。
+- [ ] 状態カードの **Return to automation** を押すと、明示保護が解除されて直ちに再評価される。
+- [ ] 状態カードの **Re-evaluate window** を押すと、開いているタブのグルーピングが更新される。
+- [ ] 固定タブはグループ化されず、元の位置にとどまる。
 
-Expected results:
+## Split View 回帰確認
 
-- [ ] AutoGrouping does not group, ungroup, or reorder either Split View tab.
-- [ ] No repeating group-change loop appears in the Console.
-- [ ] Chrome remains responsive and there is no sustained CPU spike attributable to the extension.
-- [ ] Exiting Split View does not cause an immediate mutation race.
-- [ ] After the settle delay, normal URL-rule evaluation resumes.
-- [ ] Managed groups return to popup order.
+1. 通常なら AutoGrouping のルールに一致する2つのタブを開く。
+2. 2つのタブを Chrome の Split View に入れる。
+3. Service Worker の Console と Chrome タスクマネージャーを見ながら、両側でページ遷移や再読み込みを行う。
 
-## Claude or browser-agent regression
+期待する結果:
 
-1. Ask the browser agent to create a group named `Claude`.
-2. Ask it to open or move a matching GitHub URL into that group.
-3. Leave the tab in the agent-created group for at least ten seconds.
+- [ ] Split View 中のタブに対して、グループ化・解除・並び替えが一切発行されない。
+- [ ] Console に繰り返しのグループ更新ループが出ない。
+- [ ] Chrome の応答が維持され、拡張機能に起因する継続的な CPU 負荷上昇が起きない。
+- [ ] Split View を終了した直後に変更の競合が起きない。
+- [ ] 安定待ち時間（settle delay）の経過後、通常の URL ルール評価が再開する。
+- [ ] 所有グループがポップアップの並び順へ戻る。
 
-Expected results:
+## ブラウザーエージェント共存・外部グループ回帰確認
 
-- [ ] AutoGrouping does not reclaim or reorder the tab while it remains in `Claude`.
-- [ ] The agent can continue inspecting, navigating, and controlling the tab.
-- [ ] Removing the tab from `Claude` causes normal AutoGrouping evaluation to resume automatically.
-- [ ] Moving it into a second external group preserves the new external ownership.
-- [ ] Explicit **Protect this tab** remains sticky until **Return to automation** is selected.
-- [ ] No repeating group-change loop, visible CPU spike, or Chrome freeze occurs.
+1. ブラウザーエージェントに外部グループ（例: `Claude`）を作成させる。
+2. 一致する GitHub の URL をそのグループ内で開く、または移動させる。
+3. そのタブを10秒以上、エージェント作成グループ内に置いたままにする。
 
-## Failure evidence
+期待する結果:
 
-For any failed item, attach:
+- [ ] 外部グループに属している間、AutoGrouping はタブを奪わず並び替えもしない。
+- [ ] エージェントはそのタブの参照・遷移・操作を継続できる。
+- [ ] タブを外部グループから外すと、通常の AutoGrouping 評価が自動で再開する。
+- [ ] 1タブだけの外部グループからタブを外してグループ自体が消滅した場合も、自動で再グループ化が再開する。
+- [ ] タブを別の外部グループへ移した場合、新しい外部グループの所有権が引き続き保たれる。
+- [ ] 明示的な **Protect this tab** は **Return to automation** を選ぶまで維持される。
+- [ ] 繰り返しのグループ更新ループ、顕著な CPU スパイク、Chrome のフリーズが起きない。
 
-- Chrome version and channel
-- operating system
-- exact steps from a fresh browser window
-- screenshot or screen recording
-- service-worker Console output
-- whether Split View, a browser agent, or another grouping extension was active
-- the current branch commit from `git rev-parse --short HEAD`
+## 負荷の確認
 
-## Issue comment template
+- [ ] 20グループ・30ルールにわたる100タブを復元する。
+- [ ] 終了しないイベントループが起きない。
+- [ ] 起動時の整合処理が完了し、Chrome の操作応答が維持される。
+
+## 不具合時の証跡
+
+不合格となった項目には、次を添える。
+
+- Chrome のバージョンとチャネル
+- OS
+- 新規ウィンドウからの正確な再現手順
+- スクリーンショットまたは画面録画
+- Service Worker の Console 出力
+- Split View、ブラウザーエージェント、他のタブグループ拡張機能の有無
+- `git rev-parse --short HEAD` で取得したコミット
+
+## 結果記録テンプレート
 
 ```text
-Environment:
+環境:
 - Commit:
-- Chrome channel/version:
+- Chrome チャネル / バージョン:
 - OS:
 
-Passed:
-- [ ] Installation/startup
-- [ ] Rule editing/grouping
-- [ ] Manual protection
+合格項目:
+- [ ] Chrome 120 フォールバック
+- [ ] インストールと起動
+- [ ] ルール編集とグルーピング
+- [ ] 手動保護
 - [ ] Split View
-- [ ] Browser-agent coexistence
+- [ ] ブラウザーエージェント共存・外部グループ
+- [ ] 負荷の確認
 
-Failures or observations:
-- None
+不具合・所見:
+- なし
 
-Evidence:
-- Console errors: None
-- Screenshots/recording:
+証跡:
+- Console エラー: なし
+- スクリーンショット / 録画:
 ```
 
-## Completion criteria
+## 完了条件
 
-- Stable and Beta both pass.
-- The supported Split View regression passes without loops, freezes, or premature mutations.
-- A real Claude or browser-agent session passes the external-group scenarios.
-- Automated coverage (Playwright E2E in CI) already verifies rule grouping, external-group preservation, resumption, and sticky manual protection; the sections above cover only what needs a real browser session.
+- Chrome 120、Stable、Beta の対象項目がすべて合格していること。
+- 対応バージョンの Chrome で Split View 回帰がループ・フリーズ・早すぎる変更なしに合格していること。
+- 実際のブラウザーエージェントのセッションで外部グループ回帰が合格していること。
+- 負荷の確認（100タブ / 20グループ / 30ルール）が応答性を保ったまま完了すること。
+- ルールによるグルーピング、外部グループ保護、離脱後の再開、手動保護の維持は CI の Playwright E2E でも自動確認しているため、本手順書では実ブラウザが必要な項目を中心に確認する。
