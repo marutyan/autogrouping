@@ -1,7 +1,7 @@
 import type { GroupingRule } from "./types";
 
 const REGEX_SPECIAL = /[\\^$.*+?()[\]{}|]/g;
-const SITE_KEYWORD_PATTERN = /^([a-z0-9-]+)(?:\/\*)?$/i;
+export const SITE_KEYWORD_PATTERN = /^([a-z0-9-]+)(?:\/\*)?$/i;
 
 export interface MatchingRuleDetail {
   rule: GroupingRule;

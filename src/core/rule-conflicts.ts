@@ -1,7 +1,5 @@
-import { matchesPattern } from "./rule-matcher";
+import { matchesPattern, SITE_KEYWORD_PATTERN } from "./rule-matcher";
 import type { GroupingRule } from "./types";
-
-const SITE_KEYWORD_PATTERN = /^([a-z0-9-]+)(?:\/\*)?$/i;
 
 export interface RuleConflict {
   firstRuleId: string;

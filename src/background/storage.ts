@@ -1,8 +1,6 @@
 import type { ExtensionSettings, OwnedGroup, TabStateRecord } from "../core/types";
-import { DEFAULT_SETTINGS } from "../core/types";
-import { validateSettings } from "../core/rule-validation";
+import { loadSettings } from "../storage/settings-repository";
 
-const SETTINGS_KEY = "settings";
 const TAB_STATES_KEY = "tabStates";
 const OWNED_GROUPS_KEY = "ownedGroups";
 const KNOWN_OWNED_RULE_IDS_KEY = "knownOwnedRuleIds";
@@ -15,14 +13,9 @@ export class ExtensionStorage {
     this.#writeChain = next;
     return next;
   }
-  async getSettings(): Promise<ExtensionSettings> {
-    const data = await chrome.storage.sync.get(SETTINGS_KEY);
-    const validation = validateSettings(data[SETTINGS_KEY] ?? DEFAULT_SETTINGS);
-    return validation.value ?? DEFAULT_SETTINGS;
-  }
 
-  async setSettings(settings: ExtensionSettings): Promise<void> {
-    await this.#enqueueWrite(() => chrome.storage.sync.set({ [SETTINGS_KEY]: settings }));
+  async getSettings(): Promise<ExtensionSettings> {
+    return loadSettings();
   }
 
   async getTabStates(): Promise<Map<number, TabStateRecord>> {
