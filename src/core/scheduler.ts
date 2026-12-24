@@ -35,8 +35,9 @@ export class KeyedScheduler<Key> {
   }
 }
 
-// キーごとに非同期処理を排他実行するミューテックス。
-// 同一ウィンドウに対するグループ作成・移動が同時に走って競合するのを防ぐために用いる。
+// 同じインスタンスに渡された非同期処理を、キーごとに1つずつ実行するミューテックス。
+// グループの作成・追加（TabEvaluator）と整列（TabSorter）が、それぞれ別のインスタンスでウィンドウ単位に使う。
+// 両者の間は排他しない。
 export class KeyedMutex<Key> {
   readonly #tails = new Map<Key, Promise<void>>();
 

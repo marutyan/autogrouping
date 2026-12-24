@@ -15,7 +15,7 @@ export class TabSorter {
   readonly #scheduler = new KeyedScheduler<number>();
   readonly #mutex = new KeyedMutex<number>();
 
-  /** リスナーを登録し、開いている全ウィンドウを一度整列する。 */
+  /** リスナーを登録し、開いている全ウィンドウの初回整列を予約する。整列の完了は待たない。 */
   async start(): Promise<void> {
     this.#registerListeners();
     await this.#scheduleAllWindows(0);
