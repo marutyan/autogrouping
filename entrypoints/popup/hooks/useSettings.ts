@@ -11,7 +11,7 @@ import { SerializedQueue } from "../../../src/ui/serialized-queue";
 export type PersistRulesResult = { ok: true } | { ok: false; error: string };
 
 // 拡張機能の全体設定（有効状態・ルール一覧）の同期読み込み、トグル、永続化を管理するhook。
-// ルールの保存をSerializedQueueで直列化し、素早い連続クリックや複数行操作でも上書きを防ぐ。
+// 全体スイッチとルールの保存をSerializedQueueで直列化し、素早い連続クリックや複数行操作でも上書きを防ぐ。
 export function useSettings(windowId?: number) {
   const [enabled, setEnabled] = useState(true);
   const [rules, setRules] = useState<GroupingRule[]>([]);
@@ -27,17 +27,19 @@ export function useSettings(windowId?: number) {
   }, []);
 
   // 自動グループ化全体の有効/無効を切り替えて保存し、切り替え後の値を返す。
-  // ルールの保存と違い、直列化キューは通らない。
+  // 設定は1つのまとまりとして保存されるため、ルールの保存と同じキューに通し、互いの変更を上書きしないようにする。
   async function toggleEnabled(): Promise<boolean> {
-    const settings = await loadSettings();
-    const next = !enabled;
-    await saveSettings({ ...settings, enabled: next });
-    setEnabled(next);
-    return next;
+    return await queueRef.current.enqueue(async (currentRules) => {
+      const settings = await loadSettings();
+      const next = !enabled;
+      await saveSettings({ ...settings, enabled: next });
+      setEnabled(next);
+      return { next: currentRules, result: next };
+    });
   }
 
   // 優先順位を振り直して検証し、保存後に現在のウィンドウを再評価する。検証に失敗した場合は保存しない。
-  // キューの中からだけ呼び、読み込みから保存までの間に別のルール更新が割り込まないようにする。
+  // キューの中からだけ呼び、読み込みから保存までの間に別の保存が割り込まないようにする。
   async function saveRulesInternal(
     rulesToSave: GroupingRule[],
   ): Promise<{ ok: true; rules: GroupingRule[] } | { ok: false; error: string }> {
