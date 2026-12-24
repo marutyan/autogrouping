@@ -1,6 +1,7 @@
 import { AutoGroupingController } from "../src/background/controller";
 import { TabSorter } from "../src/background/tab-sorter";
 
+// background service workerの入口。グループ化を担うcontrollerと、並び順を整えるsorterを起動する。
 export default defineBackground(() => {
   const controller = new AutoGroupingController();
   const sorter = new TabSorter();

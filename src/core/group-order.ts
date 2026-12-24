@@ -1,10 +1,13 @@
 import type { GroupingRule, OwnedGroup } from "./types";
 
+// 並び替え比較用にルールの優先順位と配列上の位置を保持する内部型。
 interface RuleOrder {
   priority: number;
   listIndex: number;
 }
 
+// 指定ウィンドウ内の所有グループ ID を、対応する有効ルールの優先順位順へ並べて返す。
+// ブラウザ上のタブグループ配置をポップアップのルール順と一致させるため TabSorter が利用する。
 export function orderedOwnedGroupIds(
   groups: Iterable<OwnedGroup>,
   rules: readonly GroupingRule[],

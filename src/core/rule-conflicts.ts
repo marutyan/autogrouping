@@ -1,8 +1,7 @@
-import { matchesPattern } from "./rule-matcher";
+import { matchesPattern, SITE_KEYWORD_PATTERN } from "./rule-matcher";
 import type { GroupingRule } from "./types";
 
-const SITE_KEYWORD_PATTERN = /^([a-z0-9-]+)(?:\/\*)?$/i;
-
+// 2つの有効ルール間で重複を検出したペアと、その原因となったパターン組。
 export interface RuleConflict {
   firstRuleId: string;
   secondRuleId: string;
@@ -10,6 +9,8 @@ export interface RuleConflict {
   secondPattern: string;
 }
 
+// 有効なルール同士を総当たりで比較し、代表 URL の照合で重複すると推定したルール組をすべて返す。
+// ポップアップでの重複警告表示に用いる参考情報で、各ペアにつき最初に検出したパターン組を返す。
 export function findRuleConflicts(rules: readonly GroupingRule[]): RuleConflict[] {
   const enabledRules = rules.filter((rule) => rule.enabled);
   const conflicts: RuleConflict[] = [];
@@ -48,6 +49,7 @@ function firstConflict(
   return undefined;
 }
 
+// 2つのパターンが同じ URL に一致し得るかを代表 URL の相互照合で判定する。
 function patternsOverlap(firstPattern: string, secondPattern: string): boolean {
   const first = firstPattern.trim();
   const second = secondPattern.trim();
@@ -62,6 +64,8 @@ function patternsOverlap(firstPattern: string, secondPattern: string): boolean {
   );
 }
 
+// パターンから重複判定用の代表的なサンプル URL を1つ組み立てる。
+// ワイルドカードやサイトキーワードを具体的な URL へ展開し、matchesPattern で相互に照合できるようにする。
 function representativeUrl(pattern: string): string | undefined {
   const keyword = pattern.match(SITE_KEYWORD_PATTERN)?.[1]?.toLowerCase();
   if (keyword) return `https://${keyword}.com/`;

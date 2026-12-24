@@ -59,7 +59,7 @@ export class OwnedGroupRegistry {
 
   /**
    * chrome.tabGroups/tabs から純関数へ渡せる GroupSnapshot[] を組み立てる。
-   * 起動時の所有権整合(#reconcileOwnership)と、新規作成前の引き取り確認(#findAdoptableGroupInWindow)の
+   * 起動時の所有権整合(reconcileOwnership)と、新規作成前の引き取り確認(findAdoptableGroupInWindow)の
    * 両方が使う共通の観測ロジック。
    */
   async buildGroupSnapshots(query: chrome.tabGroups.QueryInfo = {}): Promise<GroupSnapshot[]> {
@@ -85,7 +85,7 @@ export class OwnedGroupRegistry {
 
   /**
    * 永続化済みの所有記録(storage.session)を正として現在のグループ状態へ整合させる。
-   * 推定で毎回作り直す(#ownedGroups.clear() してからルール一致で組み立て直す)設計はここで廃止し、
+   * 記録をルールとの一致から推定して作り直すことはせず、
    * 実在しなくなった記録の削除、windowIdの追随、安全な条件を満たす未所有グループの引き取りだけを行う。
    * 同一(windowId, ruleId)の所有グループが複数残っても、ここで壊す（消す）処理はしない。
    * グループを消す操作は安全境界の外側なので作らず、通常のURL評価が一致タブを代表グループへ

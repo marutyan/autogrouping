@@ -1,5 +1,5 @@
 /**
- * コンテキストメニュー項目のID定数。
+ * コンテキストメニュー項目のID。登録時とクリック時の照合で同じ値を使うために定数にする。
  */
 export const MENU_RETURN = "autogrouping:return";
 export const MENU_PROTECT = "autogrouping:protect";

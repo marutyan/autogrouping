@@ -1,64 +1,56 @@
 # AutoGrouping
 
-A Chrome extension for rule-based tab grouping that preserves Chrome Split View and tabs managed by users, browser agents, and other extensions.
+URL ルールに基づいて Chrome のタブを自動グループ化する拡張機能です。AutoGrouping が作成したグループだけを管理し、利用者・ブラウザーエージェント・他拡張機能が作ったグループや Chrome Split View 中のタブには手を触れません。例外として、名前と色がルールに一致するなど、過去に自分が作成したと推定できるグループは引き取って管理します（条件は[設計](docs/ARCHITECTURE.md)を参照）。
 
-## Principles
+現在の状態: プレリリース。設定はすべてポップアップで行います。独立した設定ページと JSON の入出力は、意図して設けていません。
 
-- Only manage groups created by AutoGrouping.
-- Never take tabs from externally managed groups.
-- Resume automation automatically after a tab leaves an external group.
-- Avoid group mutations while a tab is in Split View.
-- Keep configuration and runtime state local to Chrome storage.
-- Send no telemetry and use no remote service.
+## 主な機能
 
-## Popup workflow
+- ドメイン、URL パス、完全一致ページ、サイトキーワード（例: `github`）、ワイルドカードによる自動グループ化
+- ポップアップ内の2画面（一覧画面・編集画面）でのルール作成、編集、一時停止、削除、Undo
+- ドラッグまたはキーボード（`Alt` + 上下矢印）での並び替え（一致の優先順位とブラウザ上のグループ順を連動）
+- 現在のタブの状態確認、手動保護、自動化への復帰、ウィンドウ再評価、現在のサイト追加メニュー
+- 外部グループと Split View の保護、外部グループ離脱後の自動再開
+- ルール重複の警告表示
+- 外部サーバーへの通信、分析、広告、アカウント登録なし（URL はルールとの照合のためにローカルでだけ使う）
 
-The popup is the complete configuration surface using a focused two-view layout (group list and group editor):
+## セットアップと使い方
 
-- create, edit, pause, and delete groups
-- toggle pause per group directly from the list switch
-- quickly add the current site to an existing or new group from the footer menu
-- protect individual tabs, return to automation, or re-evaluate the window directly from the status card
-- enter full domains or site keywords such as `github`
-- reorder groups by dragging; the same order controls matching priority and tab-group position
-- inspect overlapping rules, tab match status, and active group pill
-- undo group deletion and reordering
-
-Advanced wildcard patterns remain available inside each group editor. JSON import/export and the separate options page are intentionally not included.
-
-## Privacy and release preparation
-
-- [Privacy policy](PRIVACY.md)
-- [Chrome Web Store listing draft](docs/STORE_LISTING.md)
-- [Chrome Web Store release checklist](docs/STORE_RELEASE_CHECKLIST.md)
-- [Manual Chrome QA runbook](docs/MANUAL_QA.md)
-
-AutoGrouping processes tab URLs locally only to apply user-defined rules. It has no analytics, advertising, telemetry, remote backend, or user account.
-
-## Development
-
-Requirements: Node.js 24 LTS+, pnpm 11+, and a current Chrome installation.
+動作要件: Node.js 24 以上、pnpm 11 以上、Chrome 120 以上。Node.js 24 では、`corepack enable` で `package.json` が指定する版の pnpm を使えます。Node.js 25 以降は Corepack が同梱されないため、pnpm を別に導入してください。
 
 ```bash
-corepack enable
 pnpm install
-pnpm dev
+pnpm build
 ```
 
-Load `.output/chrome-mv3` from `chrome://extensions` with Developer mode enabled.
+`chrome://extensions` でデベロッパーモードを有効にし、`.output/chrome-mv3` を「パッケージ化されていない拡張機能を読み込む」から読み込みます。
 
-## Validation
+## 開発と検証
 
 ```bash
-pnpm check
-pnpm build
-pnpm exec playwright install chromium
-pnpm test:e2e
-pnpm zip
+pnpm dev          # 変更を反映しながら開発（出力先は .output/chrome-mv3-dev）
+pnpm check        # フォーマット確認・lint・ランタイムポリシー監査・型チェック・単体テスト・ビルド
+pnpm test:e2e     # Playwright 拡張 E2E テスト（先に pnpm build、初回は pnpm exec playwright install chromium も実行）
+pnpm zip          # 配布用 ZIP の生成
 ```
 
-The Playwright suite loads the unpacked extension and covers popup rendering, external-group preservation, automatic resumption, and URL mismatch removal. Split View remains a manual Chrome Stable/Beta regression.
+Playwright ではポップアップ描画、外部グループ保護、自動再開、URL 不一致解除などを自動確認します。Split View と負荷の確認は手動で実施します。
 
-## Status
+## フォルダ構成
 
-Pre-release. The current milestone focuses on stable coexistence with Split View, Claude/browser agents, deterministic grouping, and a compact popup-only workflow.
+```text
+entrypoints/   Chrome 拡張のエントリポイント（background service worker、popup UI）
+src/           ルール照合・状態遷移・所有権管理・ストレージ・UI 補助の実装
+tests/         単体テスト、マニフェスト・ポリシー監査テスト、Playwright E2E テスト
+scripts/       ランタイムポリシー監査、ストア画像寸法検証、リリースタグ検証スクリプト
+docs/          設計、手動 QA 手順、ストア公開関連の文書
+```
+
+## 詳しい文書
+
+- [設計](docs/ARCHITECTURE.md)
+- [手動 Chrome QA 手順書](docs/MANUAL_QA.md)
+- [E2E テストガイド](tests/e2e/README.md)
+- [Chrome Web Store リリースチェックリスト](docs/STORE_RELEASE_CHECKLIST.md)
+- [Chrome Web Store 掲載案（英語）](docs/STORE_LISTING.md)
+- [プライバシーポリシー（英語）](PRIVACY.md)

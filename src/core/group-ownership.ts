@@ -15,7 +15,8 @@ export interface GroupSnapshot {
 
 /**
  * 未所有グループが「AutoGroupingが過去に作った、この rule のグループ」と判断できるかを1グループごとに判定する。
- * title・color・knownOwnedRuleIds・一致タブ1件以上のすべてを満たさない限り引き取らない
+ * ルールが有効で、title・color・knownOwnedRuleIds・一致タブ1件以上のすべてを満たし、Split View中のタブを
+ * 含まない場合だけ引き取る
  * （ユーザーや他拡張が作ったグループを奪わないための安全境界）。
  */
 function isAdoptableGroup(
@@ -31,7 +32,7 @@ function isAdoptableGroup(
 
 /**
  * 指定した1ルール・1ウィンドウについて、引き取り可能な未所有グループを全て探す。
- * #getOrCreateOwnedGroup（新規グループ作成前の確認）が使う。引き取り可否そのものの判定は
+ * OwnedGroupRegistry.getOrCreateOwnedGroup（新規グループ作成前の確認）が使う。引き取り可否そのものの判定は
  * isAdoptableGroup が単一の情報源で、ここはそれをwindowId・所有済み除外で絞り込むだけ。
  * 同名グループが複数あっても全部を引き取り対象として返す（groupId昇順、決定的）。
  * 破壊的な統合はしない方針のため、複数を1つへ絞る判断はここでは行わない。
@@ -55,7 +56,7 @@ export function findAdoptableGroupIds(args: {
  * service worker起動時に、永続化済みの所有記録（previous）を正として現在のグループ状態（groups）へ整合させる。
  * 実在しなくなった記録・ルールが削除された記録を落とし、windowId を実際の値へ更新し、
  * 未所有グループのうち安全に引き取れるものだけを新たに所有へ加える。
- * 推定で作り直す（毎回clearする）設計はここで廃止している。
+ * 記録を推定で作り直すことはしない。
  * 同一 (windowId, ruleId) の所有グループが複数になっても、破壊的な統合はここでは行わない
  * （グループを消す操作は安全境界の外側なので作らない。通常のURL評価が一致タブを代表グループへ
  * 寄せることで自然に収束させる方針）。

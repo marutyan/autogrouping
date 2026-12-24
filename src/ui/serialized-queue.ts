@@ -8,14 +8,17 @@ export class SerializedQueue<T> {
     this.#current = initialValue;
   }
 
+  // 最後に完了した処理の状態を返す。
   getCurrent(): T {
     return this.#current;
   }
 
+  // 保存済み設定の読み込み後など、処理を経ずに状態を置き換える。
   setCurrent(value: T): void {
     this.#current = value;
   }
 
+  // 処理を末尾に加え、成功したときだけ状態をnextへ進める。失敗は呼び出し元へ返し、後続の処理は続ける。
   enqueue<R>(task: (current: T) => Promise<{ next: T; result: R }>): Promise<R> {
     return new Promise<R>((resolve, reject) => {
       this.#chain = this.#chain

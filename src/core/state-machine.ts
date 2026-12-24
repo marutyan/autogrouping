@@ -1,5 +1,7 @@
 import type { TabManagementState, TabStateRecord } from "./types";
 
+// タブ管理状態を遷移させるイベントの判別共用体。
+// ブラウザイベントと利用者操作を副作用のない状態機械へ渡すための入力型。
 export type TabEvent =
   | { type: "created"; at: number }
   | { type: "rule-matched"; ruleId: string; at: number }
@@ -12,10 +14,13 @@ export type TabEvent =
   | { type: "pinned"; at: number }
   | { type: "manual-reset"; at: number };
 
+// 新規タブまたは未記録タブの初期状態（pending）を生成する。
 export function initialTabState(tabId: number, at = Date.now()): TabStateRecord {
   return { tabId, state: "pending", updatedAt: at };
 }
 
+// 現在のタブ状態とイベントから次の TabStateRecord を決定する純関数。
+// protected-user は manual-reset でだけ解除する。Split View 中は protected-split-view へ移り、離脱時に元の状態（resumeState）へ戻す。
 export function reduceTabState(current: TabStateRecord, event: TabEvent): TabStateRecord {
   if (
     current.state === "protected-user" &&

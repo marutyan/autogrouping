@@ -1,23 +1,23 @@
-# Chrome Web Store release checklist
+# Chrome Web Store リリースチェックリスト
 
-- [x] Independent AutoGrouping name and original icon.
-- [x] Production icons in 16, 32, 48, and 128 px sizes.
-- [x] Concise store listing copy prepared in `docs/STORE_LISTING.md`.
-- [ ] Store screenshots captured and reviewed for sensitive information.
-- [x] Required 440x280 small promotional image generated and reviewed.
-- [x] Generated store asset dimensions are verified automatically.
-- [x] No analytics, remote code, external API, advertising, or telemetry.
-- [x] Runtime source audit rejects undeclared network, dynamic-code, and remote-code APIs.
-- [x] Permissions limited to storage, tabs, tabGroups, and contextMenus.
-- [x] Permission set locked by an automated manifest audit test.
-- [x] Permission justifications and privacy-practice worksheet prepared.
-- [x] Privacy policy drafted in `PRIVACY.md` with local URL handling and Limited Use disclosure.
-- [ ] Privacy policy published at a stable public HTTPS URL and linked in the store dashboard.
-- [ ] Final dashboard data disclosures checked against `PRIVACY.md`, `docs/STORE_LISTING.md`, and extension behavior.
-- [x] Single-purpose description explains rule-based tab grouping.
-- [ ] Stable and Beta manual regression complete.
-- [ ] Split View regression complete on a supported Chrome release.
-- [ ] Browser-agent external-group regression complete.
-- [ ] Release ZIP generated from a clean tagged commit with SHA-256 checksum.
-- [x] Package checksums are verified automatically before artifact upload or release publication.
-- [x] Source, manifest, and store versions match.
+- [x] 独立した AutoGrouping の名称とオリジナルアイコンを用意した。
+- [x] 本番用アイコンを 16 / 32 / 48 / 128 px の各サイズで用意した。
+- [x] 簡潔なストア掲載文を `docs/STORE_LISTING.md` に準備した。
+- [ ] ストア用スクリーンショットを取得し、機密情報が含まれないことを確認した。
+- [x] 必須の 440x280 小型プロモーション画像を生成・確認した。
+- [x] 生成したストア用画像の寸法を自動検証している。
+- [x] 分析、リモートコード、外部 API、広告、テレメトリを含まない。
+- [x] ランタイムソース監査で未宣言のネットワーク・動的コード・リモートコード API を検出して拒否している。
+- [x] 権限を `storage`、`tabs`、`tabGroups`、`contextMenus` のみに限定している。
+- [x] マニフェスト権限の監査テストで権限セットを固定している。
+- [x] 権限の利用理由とプライバシー申告ワークシートを準備した。
+- [x] ローカルでの URL 処理と Limited Use 開示を記載したプライバシーポリシーを `PRIVACY.md` に作成した。
+- [ ] プライバシーポリシーを安定した公開 HTTPS URL に掲載し、ストア管理画面へリンクした。
+- [ ] ストア管理画面の最終的なデータ開示内容を `PRIVACY.md`、`docs/STORE_LISTING.md`、拡張機能の挙動と照合した。
+- [x] 単一目的（Single-purpose）の説明にルールベースのタブグループ化を明記した。
+- [ ] Chrome Stable / Beta の手動回帰テストを完了した。
+- [ ] 対応する Chrome リリースで Split View 回帰テストを完了した。
+- [ ] ブラウザーエージェントの外部グループ回帰テストを完了した。
+- [ ] クリーンなタグ付きコミットから SHA-256 チェックサム付きのリリース ZIP を生成した。
+- [x] 成果物アップロードおよび公開前にパッケージのチェックサムを自動検証している。
+- [x] ソース、マニフェスト、ストアのバージョンが一致している。

@@ -1,6 +1,7 @@
 import type { ExtensionSettings, GroupColor, GroupingRule } from "./types";
 import { DEFAULT_SETTINGS } from "./types";
 
+// ルール検証で許可する Chrome タブグループ色の集合。
 const GROUP_COLORS = new Set<GroupColor>([
   "grey",
   "blue",
@@ -13,6 +14,7 @@ const GROUP_COLORS = new Set<GroupColor>([
   "orange",
 ]);
 
+// ルールや設定の検証結果。検証を通過した値とエラー一覧を併せて返す。
 export interface ValidationResult<T> {
   ok: boolean;
   value?: T;
@@ -23,6 +25,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// 未知の入力値を1件の GroupingRule として検証・正規化する。
+// 文字列形式の旧 pattern や key からの変換も吸収し、必須項目が欠けた場合はエラーを返す。
 export function validateRule(value: unknown, index = 0): ValidationResult<GroupingRule> {
   const errors: string[] = [];
   if (!isRecord(value)) return { ok: false, errors: [`rules[${index}] must be an object`] };
@@ -75,14 +79,16 @@ export function validateRule(value: unknown, index = 0): ValidationResult<Groupi
   };
 }
 
+// ストレージや UI から渡された未知の設定値を ExtensionSettings として検証・正規化する。
+// 不正なルールがあっても有効なルールと既定値補完済みの設定を value に返し、保存可否の判断を呼び出し側へ委ねる。
 export function validateSettings(value: unknown): ValidationResult<ExtensionSettings> {
   if (!isRecord(value)) return { ok: false, errors: ["settings must be an object"] };
   const rawRules = Array.isArray(value.rules) ? value.rules : [];
   const ruleResults = rawRules.map((rule, index) => validateRule(rule, index));
   const errors = ruleResults.flatMap((result) => result.errors);
 
-  // 不正なルールが1件でもあると設定全体を捨てていた挙動をやめ、不正なルールだけを除いた値を返す。
-  // errors は引き続き積むため、保存を拒否するかどうかの判断（例: popupのpersistRules）は呼び出し側の責任のまま変わらない。
+  // 不正なルールがあっても設定全体は捨てず、そのルールだけを除いた値を返す。
+  // errors には理由を残し、保存を拒否するかどうか（例: useSettings の saveRulesInternal）は呼び出し側が決める。
   return {
     ok: errors.length === 0,
     value: {

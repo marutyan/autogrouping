@@ -4,8 +4,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: [
+      "tests/*.test.{ts,mjs}",
       "tests/core/**/*.test.ts",
-      "tests/messaging/**/*.test.ts",
       "tests/background/**/*.test.ts",
       "tests/ui/**/*.test.ts",
     ],
