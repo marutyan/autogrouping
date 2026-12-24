@@ -2,25 +2,26 @@
 
 URL ルールに基づいて Chrome のタブを自動グループ化する拡張機能です。AutoGrouping が作成したグループだけを管理し、利用者・ブラウザーエージェント・他拡張機能が作ったグループや Chrome Split View 中のタブには手を触れません。
 
-現在の状態: プレリリース（ローカル完結・ポップアップ完結のワークフローで動作します）。
+現在の状態: プレリリース。設定はすべてポップアップで行います。独立した設定ページと JSON の入出力は、意図して設けていません。
 
 ## 主な機能
 
-- ドメイン、URL パス、完全一致ページ、サイトキーワード（例: `github`）による自動グループ化
+- ドメイン、URL パス、完全一致ページ、サイトキーワード（例: `github`）、ワイルドカードによる自動グループ化
 - ポップアップ内の2画面（一覧画面・編集画面）でのルール作成、編集、一時停止、削除、Undo
 - ドラッグまたはキーボード（`Alt` + 上下矢印）での並び替え（一致の優先順位とブラウザ上のグループ順を連動）
 - 現在のタブの状態確認、手動保護、自動化への復帰、ウィンドウ再評価、現在のサイト追加メニュー
 - 外部グループと Split View の保護、外部グループ離脱後の自動再開
-- ルール重複の警告表示と、外部通信・分析・広告のないローカル完結の動作
+- ルール重複の警告表示
+- 外部サーバーへの通信、分析、広告、アカウント登録なし（URL はルールとの照合のためにローカルでだけ使う）
 
 ## セットアップと使い方
 
-動作要件: Node.js 24 以上、pnpm 11 以上、Chrome。
+動作要件: Node.js 24 以上、pnpm 11 以上、Chrome 120 以上。
 
 ```bash
 corepack enable
 pnpm install
-pnpm dev
+pnpm build
 ```
 
 `chrome://extensions` でデベロッパーモードを有効にし、`.output/chrome-mv3` を「パッケージ化されていない拡張機能を読み込む」から読み込みます。
@@ -28,8 +29,9 @@ pnpm dev
 ## 開発と検証
 
 ```bash
+pnpm dev          # 変更を反映しながら開発（出力先は .output/chrome-mv3-dev）
 pnpm check        # フォーマット確認・lint・ランタイムポリシー監査・型チェック・単体テスト・ビルド
-pnpm test:e2e     # Playwright 拡張 E2E テスト（初回は pnpm exec playwright install chromium）
+pnpm test:e2e     # Playwright 拡張 E2E テスト（先に pnpm build、初回は pnpm exec playwright install chromium も実行）
 pnpm zip          # 配布用 ZIP の生成
 ```
 

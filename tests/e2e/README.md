@@ -4,7 +4,7 @@ Playwright スイートは、ビルド済みの `.output/chrome-mv3` をパッ�
 
 ## 対象シナリオ
 
-- ポップアップの描画、一致理由・重複警告の表示、独立した設定ページが存在しないこと（`autogrouping.spec.ts`）
+- ポップアップの描画、一致順の案内・重複警告・並び替えハンドルの表示、独立した設定ページが存在しないこと（`autogrouping.spec.ts`）
 - 外部グループの保護、外部グループ離脱後（1タブグループ消滅を含む）の自動再開、URL 不一致時の自動解除（`autogrouping.spec.ts`）
 - 外部グループ間を移動した場合の所有権維持、および明示的な手動保護の維持と復帰（`protection.spec.ts`）
 - Chrome Web Store 用スクリーンショット候補と小型プロモーション画像の生成（`store-screenshots.spec.ts`、`store-promo.spec.ts`）

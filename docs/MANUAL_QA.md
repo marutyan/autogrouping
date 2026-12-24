@@ -1,12 +1,12 @@
 # 手動 Chrome QA 手順書
 
-リリース準備を完了とする前にこの手順書を実行する。結果はリリース用の確認記録またはリリースチェックリスト（`docs/STORE_RELEASE_CHECKLIST.md`）へ残す。
+リリース準備を完了とする前にこの手順書を実行する。結果はリリース用の Pull Request またはリリースチェックリスト（`docs/STORE_RELEASE_CHECKLIST.md`）へ残す。確認項目ごとの追跡 Issue は作らない。
 
 ## 対象ブラウザ
 
 - **Chrome 120**: 通常のグルーピングと、Split View 機能検出のフォールバック動作を確認する。
-- **現行 Chrome Stable**: 下のすべての手動回帰項目を実行する。
-- **現行 Chrome Beta**: 起動、グルーピング、外部グループ保護、致命的な API エラーがないことを確認する。
+- **現行 Chrome Stable**: 「Chrome 120 フォールバック確認」を除くすべての項目を実行する。
+- **現行 Chrome Beta**: 「Chrome Stable / Beta 回帰確認」のすべての項目と外部グループの保護を確認し、致命的な API エラーがないことを確かめる。
 
 ## 事前準備
 
