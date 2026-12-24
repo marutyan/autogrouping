@@ -1,7 +1,6 @@
 import type { GroupColor } from "../core/types";
 
-// Chromeのグループ色の識別子一覧と、対応するCSSカスタムプロパティの参照マップ。
-// 配色定義をstyle.cssに一元化し、ライト/ダーク両モードで適切な色を適用するために使う。
+// 色選択に並べるChromeのグループ色の一覧。配列の順序がそのまま表示順になる。
 export const GROUP_COLORS: GroupColor[] = [
   "grey",
   "blue",
@@ -14,6 +13,8 @@ export const GROUP_COLORS: GroupColor[] = [
   "orange",
 ];
 
+// グループ色と、style.cssで定義したCSSカスタムプロパティの対応表。
+// 配色の定義をstyle.cssの一か所に置き、ライト/ダーク両モードで適切な色を適用するために使う。
 export const GROUP_COLOR_HEX: Record<GroupColor, string> = {
   grey: "var(--group-grey)",
   blue: "var(--group-blue)",

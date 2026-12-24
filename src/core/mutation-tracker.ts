@@ -1,10 +1,13 @@
 import type { MutationKind, PendingMutation } from "./types";
 
+// AutoGrouping 自身が実行したグループ操作（group / ungroup）をタブ単位で一時追跡する。
+// 直後に届く Chrome の onUpdated イベントを自前の操作として消費し、外部変更と区別するために用いる。
 export class MutationTracker {
   readonly #pending = new Map<number, PendingMutation[]>();
 
   constructor(private readonly now: () => number = Date.now) {}
 
+  // 指定タブに対する自前操作を期限付きで登録する。
   begin(
     tabId: number,
     kind: MutationKind,
@@ -25,6 +28,7 @@ export class MutationTracker {
     return mutation;
   }
 
+  // 種別と期待グループ ID が一致する保留記録を1件消費して返す。該当しなければ undefined。
   consume(
     tabId: number,
     kind: MutationKind,
@@ -44,10 +48,12 @@ export class MutationTracker {
     return mutation;
   }
 
+  // 指定タブの保留記録をすべて破棄する。タブ削除時や操作失敗時の後始末に用いる。
   clear(tabId: number): void {
     this.#pending.delete(tabId);
   }
 
+  // 有効期限を過ぎた保留記録をメモリから取り除く。
   prune(): void {
     const now = this.now();
     for (const [tabId, mutations] of this.#pending) {

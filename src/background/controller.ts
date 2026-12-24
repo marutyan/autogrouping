@@ -69,7 +69,7 @@ export class AutoGroupingController {
     await this.#contextMenus.installMenus();
     try {
       // 所有権整合と起動時の状態整理が終わるまでリスナーを登録しない。
-      // 先に登録すると、整合処理の途中でイベントが発火し #evaluateTab が作った記録を
+      // 先に登録すると、整合処理の途中でイベントが発火し TabEvaluator.evaluateTab が作った記録を
       // 整合処理の置き換えが消してしまう競合が起き得るため。
       await this.#ownedGroups.reconcileOwnership(this.#settings.rules);
       await this.#reconcileStartup();

@@ -3,18 +3,25 @@ import { orderedOwnedGroupIds } from "../core/group-order";
 import { KeyedMutex, KeyedScheduler } from "../core/scheduler";
 import { ExtensionStorage } from "./storage";
 
+// 連続するタブイベントを1回の整列にまとめるための待ち時間（ミリ秒）。
 const SORT_DELAY_MS = 120;
 
+/**
+ * 所有グループを固定タブの直後へルール順に並べるクラス。
+ * AutoGroupingControllerとは独立に動き、保存済みの所有記録を読んで所有グループだけを動かす。
+ */
 export class TabSorter {
   readonly #storage = new ExtensionStorage();
   readonly #scheduler = new KeyedScheduler<number>();
   readonly #mutex = new KeyedMutex<number>();
 
+  /** リスナーを登録し、開いている全ウィンドウを一度整列する。 */
   async start(): Promise<void> {
     this.#registerListeners();
     await this.#scheduleAllWindows(0);
   }
 
+  /** 並び順に影響するタブ、グループ、設定、所有記録の変更を監視する。 */
   #registerListeners(): void {
     chrome.tabs.onCreated.addListener((tab) => this.#schedule(tab.windowId));
 
@@ -51,17 +58,20 @@ export class TabSorter {
     });
   }
 
+  /** ウィンドウ単位で整列を予約する。待機中の予約は新しい予約で置き換える。 */
   #schedule(windowId: number, delayMs = SORT_DELAY_MS): void {
     if (windowId < 0) return;
     this.#scheduler.schedule(windowId, delayMs, () => this.#sortWindow(windowId));
   }
 
+  /** タブを持つ全ウィンドウの整列を予約する。 */
   async #scheduleAllWindows(delayMs = SORT_DELAY_MS): Promise<void> {
     const tabs = await chrome.tabs.query({});
     const windowIds = new Set(tabs.map((tab) => tab.windowId));
     for (const windowId of windowIds) this.#schedule(windowId, delayMs);
   }
 
+  /** 1ウィンドウの所有グループを整列する。自動化の停止中とSplit View使用中は何も動かさない。 */
   async #sortWindow(windowId: number): Promise<void> {
     await this.#mutex.run(windowId, async () => {
       const settings = await this.#storage.getSettings();
@@ -94,7 +104,7 @@ export class TabSorter {
           try {
             await chrome.tabGroups.move(groupId, { index: targetIndex });
           } catch {
-            // The group may disappear while URL or grouping events are settling.
+            // URLやグループの変更が落ち着く前にグループが消えることがあるため、移動の失敗は無視する。
           }
         }
         targetIndex += tabIds.length;
